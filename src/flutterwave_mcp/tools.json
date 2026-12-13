@@ -1246,7 +1246,7 @@
   }
  ],
  "source": {
-  "source": "https://developer.flutterwave.com/api/v3/openapi.json",
+  "source": "demos/flutterwave/spec/openapi.json",
   "raw_sha256": "5c0c0d13f16819433c50a40eb04de16518c072ab841d613b9c091d7bfe96c02e",
   "canonical_sha256": "63aae297084298dc814db426b16fb21553f42e15a7d33354347107794553f68a",
   "bytes": 885162,
