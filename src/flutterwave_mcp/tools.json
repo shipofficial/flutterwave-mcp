@@ -1,0 +1,1265 @@
+{
+ "server": {
+  "name": "flutterwave-mcp",
+  "display_name": "Flutterwave",
+  "version": "0.1.0",
+  "vendor": "Flutterwave",
+  "env_prefix": "FLUTTERWAVE",
+  "base_url": "https://api.flutterwave.com",
+  "instructions": "Flutterwave is an African payments platform (card, bank transfer, mobile money collections; payouts; wallets; settlements). Use the v3 secret key (FLWSECK-...) as FLUTTERWAVE_SECRET_KEY. Test-mode keys hit the sandbox data automatically. Amounts are in major currency units (500 means NGN 500, not kobo). Currencies are ISO codes such as NGN, KES, GHS, USD. Transactions have a numeric id (use it with verify and events tools) and a merchant reference called tx_ref. Payout, refund and plan tools move or commit money and need FLUTTERWAVE_ENABLE_WRITES=1; always confirm amount and recipient with the user. List endpoints are page-numbered (page=1,2,...). Date filters use YYYY-MM-DD.",
+  "rate_limit_rps": null,
+  "timeout_s": 30
+ },
+ "auth": [
+  {
+   "type": "bearer",
+   "token_env": "FLUTTERWAVE_SECRET_KEY"
+  }
+ ],
+ "tools": [
+  {
+   "name": "flutterwave_list_transactions",
+   "title": "List transactions",
+   "description": "List payments received, filtered by date range (from, to), merchant reference (tx_ref), currency or status. Use when: reporting on collections or finding a payment by reference; use flutterwave_verify_transaction to confirm one payment.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string"
+     },
+     "tx_ref": {
+      "type": "string"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "page": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/transactions",
+    "params": [
+     {
+      "arg": "from",
+      "in": "query",
+      "name": "from",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "to",
+      "in": "query",
+      "name": "to",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "tx_ref",
+      "in": "query",
+      "name": "tx_ref",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "currency",
+      "in": "query",
+      "name": "currency",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "status",
+      "in": "query",
+      "name": "status",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_verify_transaction",
+   "title": "Verify transaction",
+   "description": "Verify a transaction by its numeric id and get its final status, amount, currency and customer. The source of truth before fulfilling an order.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/transactions/{id}/verify",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_verify_transaction_by_reference",
+   "title": "Verify transaction by reference",
+   "description": "Verify a transaction by your own reference (tx_ref) and get its final status, amount and currency.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tx_ref": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/transactions/verify_by_reference",
+    "params": [
+     {
+      "arg": "tx_ref",
+      "in": "query",
+      "name": "tx_ref",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_list_transaction_events",
+   "title": "List transaction events",
+   "description": "Show the timeline of events for one transaction (initiated, OTP, charged, failed) to explain why a payment failed.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/transactions/{id}/events",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_list_refunds",
+   "title": "List refunds",
+   "description": "List refunds with their status, amount and the transaction they belong to.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/refunds",
+    "params": [],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_list_settlements",
+   "title": "List settlements",
+   "description": "List settlements (payouts of collected funds to your bank), by date range or subaccount.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "subaccount_id": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string"
+     },
+     "page": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/settlements",
+    "params": [
+     {
+      "arg": "subaccount_id",
+      "in": "query",
+      "name": "subaccount_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "from",
+      "in": "query",
+      "name": "from",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "to",
+      "in": "query",
+      "name": "to",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_get_settlement",
+   "title": "Get settlement",
+   "description": "Get one settlement with its gross amount, fees, net amount and the transactions it covers.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/settlements/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_list_subscriptions",
+   "title": "List subscriptions",
+   "description": "List card subscriptions (recurring charges), filterable by customer email, plan, status or due dates.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "email": {
+      "type": "string"
+     },
+     "transaction_id": {
+      "type": "string"
+     },
+     "plan": {
+      "type": "string"
+     },
+     "subscribed_from": {
+      "type": "string"
+     },
+     "subscribed_to": {
+      "type": "string"
+     },
+     "next_due_from": {
+      "type": "string"
+     },
+     "next_due_to": {
+      "type": "string"
+     },
+     "page": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/subscriptions",
+    "params": [
+     {
+      "arg": "email",
+      "in": "query",
+      "name": "email",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "transaction_id",
+      "in": "query",
+      "name": "transaction_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "plan",
+      "in": "query",
+      "name": "plan",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "subscribed_from",
+      "in": "query",
+      "name": "subscribed_from",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "subscribed_to",
+      "in": "query",
+      "name": "subscribed_to",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "next_due_from",
+      "in": "query",
+      "name": "next_due_from",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "next_due_to",
+      "in": "query",
+      "name": "next_due_to",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "status",
+      "in": "query",
+      "name": "status",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_list_transfers",
+   "title": "List transfers",
+   "description": "List payouts (transfers) filtered by status, reference or date range.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "reference": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "page": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/transfers",
+    "params": [
+     {
+      "arg": "reference",
+      "in": "query",
+      "name": "reference",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "status",
+      "in": "query",
+      "name": "status",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "from",
+      "in": "query",
+      "name": "from",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "to",
+      "in": "query",
+      "name": "to",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_get_transfer",
+   "title": "Get transfer",
+   "description": "Get one payout by id with its status, amount, fee, recipient and failure reason.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/transfers/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_list_beneficiaries",
+   "title": "List beneficiaries",
+   "description": "List saved payout beneficiaries (bank account, bank code, name).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/beneficiaries",
+    "params": [],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_get_wallet_balances",
+   "title": "Get wallet balances",
+   "description": "Get available and ledger balances for every currency wallet. Use when: the user asks how much money they have.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/balances",
+    "params": [],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_get_wallet_balance",
+   "title": "Get wallet balance",
+   "description": "Get the available and ledger balance of one currency wallet (for example NGN or USD).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "currency": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "currency"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/balances/{currency}",
+    "params": [
+     {
+      "arg": "currency",
+      "in": "path",
+      "name": "currency",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_list_banks",
+   "title": "List banks",
+   "description": "List supported banks and their codes for a country (NG, GH, KE, UG, ZA, TZ). Codes are needed to create transfers.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "country": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "country"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/v3/banks/{country}",
+    "params": [
+     {
+      "arg": "country",
+      "in": "path",
+      "name": "country",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_resolve_bank_account",
+   "title": "Resolve bank account",
+   "description": "Look up the account holder name for a bank account number and bank code before sending money.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "account_number": {
+      "type": "string",
+      "description": "Bank account number to look up"
+     },
+     "account_bank": {
+      "type": "string",
+      "description": "Bank code from flutterwave_list_banks"
+     }
+    },
+    "required": [
+     "account_number",
+     "account_bank"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "POST",
+    "path": "/v3/accounts/resolve",
+    "params": [],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "account_number",
+       "name": "account_number"
+      },
+      {
+       "arg": "account_bank",
+       "name": "account_bank"
+      }
+     ]
+    },
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_create_transfer",
+   "title": "Create transfer",
+   "description": "Send a payout to a bank account. Moves real money from your wallet. Reference must be unique per transfer. Writes data; confirm intent with the user first. Use when: the user explicitly asks to pay someone; resolve the account name and confirm the amount first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "account_bank": {
+      "type": "string",
+      "description": "Bank code from flutterwave_list_banks"
+     },
+     "account_number": {
+      "type": "string",
+      "description": "Recipient bank account number"
+     },
+     "amount": {
+      "type": "integer",
+      "description": "Amount in major currency units"
+     },
+     "narration": {
+      "type": "string",
+      "description": "Text shown on the recipient's statement"
+     },
+     "currency": {
+      "type": "string",
+      "description": "Payout currency ISO code (NGN, GHS, KES, USD...)"
+     },
+     "reference": {
+      "type": "string",
+      "description": "Your unique reference for this transfer (idempotency key)"
+     },
+     "callback_url": {
+      "type": "string",
+      "description": "Webhook URL notified when the transfer completes"
+     },
+     "debit_currency": {
+      "type": "string",
+      "description": "Wallet currency to debit if different from currency"
+     }
+    },
+    "required": [
+     "account_bank",
+     "account_number",
+     "amount",
+     "currency"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/v3/transfers",
+    "params": [],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "account_bank",
+       "name": "account_bank"
+      },
+      {
+       "arg": "account_number",
+       "name": "account_number"
+      },
+      {
+       "arg": "amount",
+       "name": "amount"
+      },
+      {
+       "arg": "narration",
+       "name": "narration"
+      },
+      {
+       "arg": "currency",
+       "name": "currency"
+      },
+      {
+       "arg": "reference",
+       "name": "reference"
+      },
+      {
+       "arg": "callback_url",
+       "name": "callback_url"
+      },
+      {
+       "arg": "debit_currency",
+       "name": "debit_currency"
+      }
+     ]
+    },
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_retry_transfer",
+   "title": "Retry transfer",
+   "description": "Retry a failed payout by id. Only failed transfers can be retried. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/v3/transfers/{id}/retries",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_create_beneficiary",
+   "title": "Create beneficiary",
+   "description": "Save a bank account as a payout beneficiary for later transfers. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "account_number": {
+      "type": "string",
+      "description": "Bank account number"
+     },
+     "account_bank": {
+      "type": "string",
+      "description": "Bank code from flutterwave_list_banks"
+     },
+     "beneficiary_name": {
+      "type": "string",
+      "description": "Account holder name"
+     }
+    },
+    "required": [
+     "account_number",
+     "account_bank",
+     "beneficiary_name"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/v3/beneficiaries",
+    "params": [],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "account_number",
+       "name": "account_number"
+      },
+      {
+       "arg": "account_bank",
+       "name": "account_bank"
+      },
+      {
+       "arg": "beneficiary_name",
+       "name": "beneficiary_name"
+      }
+     ]
+    },
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_create_refund",
+   "title": "Create refund",
+   "description": "Refund a successful transaction fully (omit amount) or partially (amount in major units). Writes data; confirm intent with the user first. Use when: the user explicitly asks to refund a customer; verify the transaction first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Numeric transaction id"
+     },
+     "amount": {
+      "type": "string",
+      "description": "Amount to refund in major currency units; omit for a full refund"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/v3/transactions/{id}/refund",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "amount",
+       "name": "amount"
+      }
+     ]
+    },
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_create_payment_plan",
+   "title": "Create payment plan",
+   "description": "Create a recurring payment plan (amount, name, interval such as monthly, duration in cycles) that customers can subscribe to. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "amount": {
+      "type": "integer",
+      "description": "Amount charged each cycle in major units"
+     },
+     "name": {
+      "type": "string",
+      "description": "Plan name"
+     },
+     "interval": {
+      "type": "string",
+      "description": "hourly, daily, weekly, monthly, quarterly, yearly"
+     },
+     "duration": {
+      "type": "integer",
+      "description": "Number of cycles; omit to run until cancelled"
+     }
+    },
+    "required": [
+     "amount",
+     "name",
+     "interval"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/v3/payment-plans",
+    "params": [],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "amount",
+       "name": "amount"
+      },
+      {
+       "arg": "name",
+       "name": "name"
+      },
+      {
+       "arg": "interval",
+       "name": "interval"
+      },
+      {
+       "arg": "duration",
+       "name": "duration"
+      }
+     ]
+    },
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_cancel_subscription",
+   "title": "Cancel subscription",
+   "description": "Deactivate a customer subscription so no further recurring charges are made. DESTRUCTIVE: changes or deletes existing data; confirm with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "body": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "destructive",
+   "http": {
+    "method": "PUT",
+    "path": "/v3/subscriptions/{id}/cancel",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "single",
+     "content_type": "application/json",
+     "arg": "body"
+    },
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "flutterwave_delete_beneficiary",
+   "title": "Delete beneficiary",
+   "description": "Permanently delete a saved payout beneficiary. DESTRUCTIVE: changes or deletes existing data; confirm with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "destructive",
+   "http": {
+    "method": "DELETE",
+    "path": "/v3/beneficiaries/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": null
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  }
+ ],
+ "source": {
+  "source": "https://developer.flutterwave.com/api/v3/openapi.json",
+  "raw_sha256": "5c0c0d13f16819433c50a40eb04de16518c072ab841d613b9c091d7bfe96c02e",
+  "canonical_sha256": "63aae297084298dc814db426b16fb21553f42e15a7d33354347107794553f68a",
+  "bytes": 885162,
+  "original_format": "openapi-3.0.0",
+  "operation_count": 88,
+  "spec_title": "Flutterwave v3",
+  "spec_version": "1.0.0",
+  "total_operations": 88,
+  "selected_operations": 22,
+  "compaction": {
+   "collapsed_objects": 0,
+   "dropped_props": 0,
+   "capped_enums": 0
+  }
+ }
+}

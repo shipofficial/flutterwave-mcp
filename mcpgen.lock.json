@@ -1,0 +1,22 @@
+{
+ "generator": "mcpgen 0.1.0",
+ "spec": {
+  "source": "https://developer.flutterwave.com/api/v3/openapi.json",
+  "raw_sha256": "5c0c0d13f16819433c50a40eb04de16518c072ab841d613b9c091d7bfe96c02e",
+  "canonical_sha256": "63aae297084298dc814db426b16fb21553f42e15a7d33354347107794553f68a",
+  "bytes": 885162,
+  "original_format": "openapi-3.0.0",
+  "operation_count": 88,
+  "spec_title": "Flutterwave v3",
+  "spec_version": "1.0.0",
+  "total_operations": 88,
+  "selected_operations": 22,
+  "compaction": {
+   "collapsed_objects": 0,
+   "dropped_props": 0,
+   "capped_enums": 0
+  }
+ },
+ "curation_sha256": "a3ee64d1325391d97907935b289c081b45c200c7dcfa0b52e7d2a78233256e9e",
+ "manifest_sha256": "f265ffbb3ea4d48a8eb9891e2b7d4ef5709fe1059188c83d9d246ad56bea6f3a"
+}
